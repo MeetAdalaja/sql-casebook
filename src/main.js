@@ -1,5 +1,7 @@
 import { cases, getCase } from './cases.js';
 import { learningOutcomes, totalMissions } from './curriculum.js';
+import { findCases, summarizeProgress, recommendedCase } from './library.js';
+import { installExperience, enhanceRenderedUI } from './experience.js';
 import { conceptsIn, gradeMission, explainPlan, scoreCase, buildDebrief } from './coach.js';
 import { loadProgress, saveProgress, ensureRecord, resetCase } from './storage.js';
 
@@ -9,6 +11,8 @@ const compact = n => String(n).padStart(2,'0');
 let progress = loadProgress();
 let view = 'home';
 let caseFilter = 'all';
+let caseSearch = '';
+let experience = null;
 // Keep the original case IDs intact; recommend the gentler beginner tutorial first.
 const beginnerCaseId = cases.find(c => c.id === 'missing-library-books')?.id ?? cases.find(c => c.difficulty === 'Rookie')?.id ?? cases[0].id;
 let caseId = null;
@@ -164,13 +168,13 @@ function shareCase() {
 function footer() {return `<footer class="footer"><span>SQL CASEBOOK <span class="muted">/ an original SQL interview detective lab</span></span><span>Browser-only SQLite · Synthetic evidence · No account required</span><a href="https://github.com/MeetAdalaja/sql-casebook/issues/new/choose" target="_blank" rel="noopener noreferrer">Report feedback ↗</a></footer>`;}
 function nav() {
   const solved=cases.reduce((total,c)=>total+(progress.cases[c.id]?.solved||[]).length,0);
-  return `<header class="nav wrap"><button type="button" class="brand" data-action="home" aria-label="Go to case library"><span class="brand-mark">&gt;_</span><span>SQL<span class="brand-accent">CASEBOOK</span><small>THE DATA DETECTIVE LAB</small></span></button><div class="nav-end"><span class="nav-online"><i></i> ${solved} / ${totalMissions(cases)} OBJECTIVES</span><button class="nav-link" data-action="library" aria-label="Browse case library">Case Library ↓</button>${caseId ? `<button class="btn btn-small btn-outline" data-action="share">Share challenge ↗</button>` : `<button class="btn btn-small btn-primary" data-action="start-first">Start investigating <span>↗</span></button>`}</div></header>`;
+  return `<header class="nav wrap"><button type="button" class="brand" data-action="home" aria-label="Go to case library"><span class="brand-mark">&gt;_</span><span>SQL<span class="brand-accent">CASEBOOK</span><small>THE DATA DETECTIVE LAB</small></span></button><div class="nav-end"><span class="nav-online"><i></i> ${solved} / ${totalMissions(cases)} OBJECTIVES</span><button class="nav-link" data-action="library" aria-label="Browse case library">Case Library ↓</button><button class="palette-trigger" data-action="open-palette" type="button" aria-label="Quick search cases (Control or Command K)" title="Find a case · Ctrl/⌘ K">⌕ <span>⌘ K</span></button>${caseId ? `<button class="btn btn-small btn-outline" data-action="share">Share challenge ↗</button>` : `<button class="btn btn-small btn-primary" data-action="start-first">Start investigating <span>↗</span></button>`}</div></header>`;
 }
 function card(c) {
   const record=progress.cases[c.id]||{solved:[]},solved=record.solved?.length||0;
   const done=solved===c.objectives.length;
   const learning=learningOutcomes(c);
-  return `<button class="case-card ${c.accent}" data-action="case" data-id="${escape(c.id)}">
+  return `<button class="case-card ${c.accent}" data-action="case" data-id="${escape(c.id)}" data-reveal>
     <div class="case-top"><span class="case-number">CASE / ${c.number}</span><span class="level">${escape(c.difficulty)}</span></div>
     <div class="card-art"><span class="art-bracket">[</span><span class="art-glyph">${['⌁','◇','▤','⌖','◷','◈','▦','◎'][(Number(c.number)-1)%8]}</span><span class="art-bracket">]</span><div class="art-dots">··· ··· ···</div></div>
     <div class="case-info"><p class="eyebrow accent-text">${escape(c.category)}</p><h3>${escape(c.title)}</h3><p>${escape(c.kicker)}</p></div>
@@ -180,12 +184,12 @@ function card(c) {
 }
 function renderHome() {
   const done=cases.filter(c=>(progress.cases[c.id]?.solved||[]).length===c.objectives.length).length;
-  const difficultyOrder={Rookie:0,Analyst:1,Specialist:2};
-  const visibleCases=(caseFilter==='all'?[...cases]:cases.filter(c=>c.difficulty===caseFilter))
-    .sort((a,b)=>(difficultyOrder[a.difficulty]??9)-(difficultyOrder[b.difficulty]??9) || Number(a.number)-Number(b.number));
+  const visibleCases=findCases(cases,{difficulty:caseFilter,query:caseSearch});
+  const stats=summarizeProgress(cases,progress);
+  const next=recommendedCase(cases,progress);
   const filters=['all','Rookie','Analyst','Specialist'];
   return `${nav()}<main><section class="hero wrap"><div class="hero-copy"><div class="hero-kicker"><span class="pulse"></span> NOW ACCEPTING DETECTIVES <span class="kicker-line"></span> FREE BROWSER GAME</div><h1>Every query<br/>uncovers <em>a clue.</em></h1><p class="hero-description">A production mystery. A database full of evidence. You bring the SQL. Investigate realistic incidents, interrogate the data, and learn to think like an engineer under interview pressure.</p><div class="hero-actions"><button class="btn btn-primary btn-large" data-action="start-first">Start with Rookie SQL <span>↗</span></button><a class="btn btn-outline btn-large" href="#case-files">Browse case files ↓</a></div><div class="hero-stats"><span><b>${compact(cases.length)}</b> ORIGINAL CASES</span><span><b>${compact(totalMissions(cases))}</b> SQL MISSIONS</span><span><b>100%</b> FREE</span></div></div><div class="hero-visual" aria-hidden="true"><div class="visual-header"><span>● ● ●</span><span>DATABASE / LIVE</span></div><div class="visual-code"><div><span class="code-num">01</span> <span class="sql-blue">SELECT</span> suspect, COUNT(*)</div><div><span class="code-num">02</span> <span class="sql-blue">FROM</span> evidence</div><div><span class="code-num">03</span> <span class="sql-blue">WHERE</span> alibi = <span class="sql-yellow">'missing'</span></div><div><span class="code-num">04</span> <span class="sql-blue">GROUP BY</span> suspect;</div></div><div class="visual-result"><div class="visual-caption">QUERY RESULT <span>◉ EVIDENCE FOUND</span></div><div class="result-line"><span>suspect</span><span>count</span></div><div class="result-line"><span>unknown_actor</span><span>04</span></div></div><div class="visual-stamp">CLASSIFIED<br/><strong>CASE 001</strong></div></div></section>
-    <section class="section wrap" id="case-files"><div class="section-header"><div><span class="eyebrow">01 / YOUR NEXT INVESTIGATION</span><h2 id="case-library-title" tabindex="-1">Choose a case file<span class="dot">.</span></h2><p>Start with Rookie fundamentals, then progress to incident analysis. Filter by difficulty to find your next lesson.</p></div><div class="section-count">${compact(done)} / ${compact(cases.length)} SOLVED</div></div><div class="case-filters" role="group" aria-label="Filter investigations by difficulty">${filters.map(level=>`<button type="button" data-action="filter" data-filter="${level}" aria-pressed="${caseFilter===level}" class="${caseFilter===level?'active':''}">${level==='all'?'All cases':level} <span>${level==='all'?cases.length:cases.filter(c=>c.difficulty===level).length}</span></button>`).join('')}</div><div class="case-grid">${visibleCases.map(card).join('')}</div></section>
+    ${progressHub(stats,next)}<section class="section wrap" id="case-files"><div class="section-header"><div><span class="eyebrow">01 / YOUR NEXT INVESTIGATION</span><h2 id="case-library-title" tabindex="-1">Choose a case file<span class="dot">.</span></h2><p>Start with Rookie fundamentals, then progress to incident analysis. Filter by difficulty to find your next lesson.</p></div><div class="section-count">${compact(done)} / ${compact(cases.length)} SOLVED</div></div><div class="library-toolbar"><label class="library-search" for="case-search"><span aria-hidden="true">⌕</span><input id="case-search" type="search" placeholder="Search cases, SQL concepts, industries..." autocomplete="off" spellcheck="false" value="${escape(caseSearch)}" aria-label="Search case library" /></label><span class="library-search-tip">Find your next clue</span></div><div class="library-controls"><div class="case-filters" role="group" aria-label="Filter investigations by difficulty">${filters.map(level=>`<button type="button" data-action="filter" data-filter="${level}" aria-pressed="${caseFilter===level}" class="${caseFilter===level?'active':''}">${level==='all'?'All cases':level} <span>${level==='all'?cases.length:cases.filter(c=>c.difficulty===level).length}</span></button>`).join('')}</div><span class="library-count" id="library-count" role="status" aria-live="polite">${visibleCases.length} CASES FOUND</span></div><div class="case-grid" id="library-grid">${visibleCases.length?visibleCases.map(card).join(''):emptyCaseSearch()}</div></section>
     <section class="feature-band"><div class="wrap"><div class="section-header"><div><span class="eyebrow">02 / THE METHOD</span><h2>More than getting the right answer<span class="dot">.</span></h2></div></div><div class="feature-grid"><article><span class="feature-number">01 / INVESTIGATE</span><span class="feature-icon">⌕</span><h3>Real SQL, real reasoning</h3><p>Execute SELECT queries against actual SQLite databases in your browser. No fake answer dropdowns.</p></article><article><span class="feature-number">02 / DOCUMENT</span><span class="feature-icon">▣</span><h3>Build your evidence trail</h3><p>Pin verified findings, connect the clues, and revisit how you reached your conclusion.</p></article><article><span class="feature-number">03 / DEBRIEF</span><span class="feature-icon">≋</span><h3>Think like an interviewer</h3><p>Inspect query plans, track attempts and hints, and export a shareable investigation report.</p></article></div></div></section>
     <section class="bottom-cta wrap"><div><span class="eyebrow">YOUR FIRST ASSIGNMENT AWAITS</span><h2>The database won't<br/>solve itself.</h2></div><button class="btn btn-primary btn-large" data-action="start-first">Start Rookie case ↗</button></section></main>${footer()}`;
 }
@@ -242,6 +246,7 @@ function syncLineNumbers() {
 function render() {
   app.innerHTML=(view==='home'?renderHome():renderCase())+(toast?`<div role="status" class="toast">${escape(toast)}</div>`:'');
   syncLineNumbers();
+  enhanceRenderedUI(app);
 }
 app.addEventListener('input',event=>{
   if (event.target.id!=='sql-editor'||!caseId) return;
@@ -262,7 +267,9 @@ app.addEventListener('click',event=>{
   else if (action==='library') showLibrary();
   else if (action==='start-first') openCase(beginnerCaseId);
   else if (action==='case') openCase(target.dataset.id);
-  else if (action==='filter') {caseFilter=target.dataset.filter;render();}
+  else if (action==='filter') setCaseFilter(target.dataset.filter);
+  else if (action==='recommended') openCase(target.dataset.id);
+  else if (action==='open-palette') experience?.openPalette();
   else if (action==='step') setObjective(Number(target.dataset.index));
   else if (action==='tab') {tab=target.dataset.tab;render();}
   else if (action==='mode') showMode(target.dataset.mode);
@@ -275,10 +282,12 @@ app.addEventListener('click',event=>{
   else if (action==='share') shareCase();
   else if (action==='restart') restartCase();
   else if (action==='copy-debrief') copyText(buildDebrief(getCase(caseId),caseRecord(getCase(caseId))),'Debrief copied.');
+  else if (action==='copy-query') {const sql=document.getElementById('sql-editor')?.value || '';if(sql.trim()) copyText(sql,'SQL query copied.');else notify('Write a query before copying.');}
   else if (action==='clear-editor') {const c=getCase(caseId),obj=c.objectives[objectiveIndex];editorMemory[memoryKey(c,obj)]='';const el=document.getElementById('sql-editor');if(el){el.value='';el.focus();}}
   else if (action==='insert-table') {const c=getCase(caseId),obj=c.objectives[objectiveIndex];const sql=`SELECT * FROM ${target.dataset.table} LIMIT 10;`;editorMemory[memoryKey(c,obj)]=sql;render();document.getElementById('sql-editor')?.focus();}
   else if (action==='reuse') {const c=getCase(caseId),record=caseRecord(c),obj=c.objectives[objectiveIndex];editorMemory[memoryKey(c,obj)]=record.history[Number(target.dataset.history)]?.sql||'';render();document.getElementById('sql-editor')?.focus();}
 });
+experience=installExperience({app,cases,onSelectCase:openCase,onGoLibrary:showLibrary});
 const params=new URLSearchParams(location.search);
 const deepLink=params.get('case');
 if (deepLink && cases.some(c=>c.id===deepLink)) openCase(deepLink);
