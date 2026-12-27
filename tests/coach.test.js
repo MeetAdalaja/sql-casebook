@@ -58,10 +58,14 @@ test('score is bounded and debrief contains actual evidence', () => {
   assert.match(buildDebrief(c,rec),/Verified exhibit/);
 });
 
-test('expanded curriculum has eight distinct cases and twenty-nine objectives', async () => {
+test('expanded curriculum has sixteen distinct cases and sixty-one objectives', async () => {
   const { learningOutcomes, totalMissions } = await import('../src/curriculum.js');
-  assert.equal(cases.length, 8);
-  assert.equal(totalMissions(cases), 29);
+  assert.equal(cases.length, 16);
+  assert.equal(totalMissions(cases), 61);
+  assert.equal(cases.filter(c => c.difficulty === 'Rookie').length, 7);
+  assert.equal(cases.filter(c => c.difficulty === 'Analyst').length, 6);
+  assert.equal(cases.filter(c => c.difficulty === 'Specialist').length, 3);
+  assert.equal(new Set(cases.map(c => c.number)).size, cases.length);
   for (const c of cases) {
     assert.ok(c.number && c.title && c.situation && c.stake, c.id + ' needs a case briefing');
     assert.ok(c.objectives.length >= 3, c.id + ' needs a full investigation');
@@ -83,5 +87,20 @@ test('new SQL cases preserve the first three case ids for saved progress', () =>
   assert.deepEqual(cases.slice(0,3).map(c => c.id), [
     'midnight-checkout','ghost-logins','phantom-refunds'
   ]);
-  assert.deepEqual(cases.slice(3).map(c => c.objectives.length), [4,4,4,4,4]);
+  assert.deepEqual(cases.slice(3).map(c => c.objectives.length), Array(13).fill(4));
+  assert.deepEqual(cases.slice(8,14).map(c => c.difficulty), Array(6).fill('Rookie'));
+  assert.deepEqual(cases.slice(14).map(c => c.difficulty), ['Analyst','Analyst']);
+});
+
+test('beginner path starts with basic filters, then builds toward joins', () => {
+  const beginners=cases.filter(c => c.id === 'missing-library-books' || c.id === 'club-signup-mystery');
+  assert.equal(beginners.length, 2);
+  assert.deepEqual(beginners[0].objectives[0].required,['SELECT','WHERE']);
+  assert.ok(beginners[1].objectives.some(obj=>obj.required.includes('JOIN')));
+  for(const c of cases.slice(8)) {
+    for(const obj of c.objectives) {
+      assert.ok(obj.hints.every(Boolean),'Every new objective needs progressive hints: '+c.id+'/'+obj.id);
+      assert.ok(obj.expected.rows.length,'New objectives must have meaningful evidence output');
+    }
+  }
 });
