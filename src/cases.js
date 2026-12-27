@@ -1,4 +1,5 @@
 import { expandedCases } from './cases-expansion.js';
+import { newCases } from './cases-pathways.js';
 
 // Original fictional cases. All data is intentionally synthetic.
 // SQLite-compatible, self-contained, and safe to run in the browser.
@@ -260,6 +261,6 @@ CREATE INDEX idx_refunds_agent ON refunds(agent_id);
   },
 ];
 
-export const cases = [...originalCases, ...expandedCases];
+export const cases = [...originalCases, ...expandedCases, ...newCases];
 
 export const getCase = id => cases.find(item => item.id === id) || cases[0];
