@@ -51,3 +51,17 @@ test('visible keyboard focus and mobile layouts are retained', () => {
 test('GitHub Pages artifact includes both stylesheets', () => {
   assert.match(workflow, /cp index\.html styles\.css styles-light\.css/);
 });
+
+test('warm accent stylesheet is loaded and shipped after the light foundation', () => {
+  const warm = read('styles-enhancements.css');
+  assert.match(html, /styles-light\.css"\s*\/>\s*<link rel="stylesheet" href="\.\/styles-enhancements\.css"/);
+  assert.match(workflow, /cp index\.html styles\.css styles-light\.css styles-enhancements\.css/);
+  assert.match(warm, /\.case-learnings/);
+  assert.match(warm, /\.learning-outcome/);
+  assert.match(warm, /\.mission-focus/);
+  assert.match(warm, /\.card-learning/);
+  assert.match(warm, /\.case-card\.sun/);
+  assert.match(warm, /#sql-editor\s*\{\s*font-size:\s*15px/);
+  assert.ok(ratio('#945207', '#ffffff') >= 4.5, 'amber labels must be legible on white');
+  assert.ok(ratio('#b55313', '#ffffff') >= 4.5, 'orange labels must be legible on white');
+});
