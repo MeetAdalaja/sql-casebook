@@ -1,0 +1,12 @@
+{
+  "name": "sql-casebook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A detective-style SQL interview simulator with real in-browser SQLite, evidence notebook, and query plan coaching.",
+  "scripts": {
+    "dev": "python3 -m http.server 4173",
+    "test": "node --test tests/*.test.js && python3 tests/validate_cases.py",
+    "check": "node --check src/main.js && node --check src/cases.js && node --check src/engine.worker.js && node --check src/coach.js && node --check src/storage.js"
+  }
+}
