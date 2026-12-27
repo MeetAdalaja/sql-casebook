@@ -545,3 +545,24 @@ body {
   .feedback.success,.mission-track span,.case-progress-meter span { animation: none !important; transition: none !important; }
   .case-card:hover,.case-card:focus-visible .art-glyph,.case-card:hover .art-glyph { transform: none !important; }
 }
+
+/* Small phones and accessibility modes receive the same usable navigation. */
+@media (max-width: 400px) {
+  .nav.wrap { gap: 7px; }
+  .brand { font-size: 13px; gap: 6px; letter-spacing: -.5px; }
+  .brand-mark { width: 32px; height: 32px; font-size: 16px; }
+  .brand small { font-size: 6px; letter-spacing: 1px; }
+  .nav .nav-end { gap: 4px; }
+  .nav .nav-link { font-size: 10px; padding: 6px; }
+  .palette-trigger { min-width: 32px; width: 32px; min-height: 34px; font-size: 16px; }
+  .portal-heading h2 { font-size: 19px; }
+  .portal-ring { width: 80px; height: 80px; }
+  .portal-ring-inner { width: 60px; height: 60px; }
+}
+@media (forced-colors: active) {
+  .hero h1 em { background: none; color: LinkText; }
+  .case-card::before { display: none; }
+  .portal-ring { background: Canvas; border: 3px solid Highlight; }
+  .case-card,.case-command-palette,.progress-portal,.library-search { border: 1px solid CanvasText; }
+  .case-progress-meter span,.mission-track span.done { background: Highlight; }
+}
