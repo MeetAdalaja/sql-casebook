@@ -234,8 +234,8 @@ function syncLineNumbers() {
   const editor=document.getElementById('sql-editor');
   const guide=app.querySelector('.line-guide');
   if (!editor || !guide) return;
-  const count=Math.max(12,editor.value.split('\\n').length);
-  guide.textContent=Array.from({length:count},(_,i)=>String(i+1).padStart(2,'0')).join('\\n');
+  const count=Math.max(12,editor.value.split('\n').length);
+  guide.textContent=Array.from({length:count},(_,i)=>String(i+1).padStart(2,'0')).join('\n');
   guide.style.height=editor.clientHeight+'px';
   guide.scrollTop=editor.scrollTop;
 }
