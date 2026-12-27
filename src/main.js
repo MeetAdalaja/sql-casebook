@@ -212,7 +212,7 @@ function workbench(c,record,obj) {
   const hintCount=record.hints[obj.id]||0;
   const passed=!!currentFeedback?.passed;
   return `<div class="workbench"><div class="workbench-header"><div><span class="workbench-led"></span> SQL WORKBENCH <span class="workbench-version">/ SQLite</span></div><div class="workbench-controls"><span>⌘ / Ctrl + Enter to run</span><button data-action="clear-editor" class="text-btn">Clear</button></div></div>
-    <div class="editor-shell"><div class="line-guide">01<br/>02<br/>03<br/>04<br/>05<br/>06<br/>07<br/>08<br/>09<br/>10<br/>11<br/>12</div><textarea id="sql-editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="SQL query editor" placeholder="-- Start your investigation...">${escape(editorValue(c,obj))}</textarea></div>
+    <div class="editor-shell"><div class="line-guide" aria-hidden="true"></div><textarea id="sql-editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="SQL query editor" placeholder="-- Start your investigation...">${escape(editorValue(c,obj))}</textarea></div>
     <div class="editor-toolbar"><div class="engine-status"><span class="${workerReady?'engine-dot':'engine-dot offline'}"></span>${workerError?`<span class="danger">${escape(workerError)}</span>`:workerReady?'SQLITE ENGINE ONLINE':'CONNECTING TO SQLITE…'}</div><div class="editor-buttons"><button class="btn btn-outline btn-small" data-action="hint" ${mode==='interview'?'disabled title="Unavailable in interview mode"':''}>✧ Hints ${mode==='interview'?'locked':`(${hintCount}/3)`}</button><button class="btn btn-primary btn-small" data-action="run" ${!workerReady||loading?'disabled':''}>${loading?'Running…':'▶ Run query'}</button></div></div>
     ${mode==='guided' && hintCount ? `<div class="hint-stack">${obj.hints.slice(0,hintCount).map((hint,i)=>`<div class="hint-item"><span>HINT ${compact(i+1)}</span><p>${escape(hint)}</p></div>`).join('')}</div>`:''}
     ${currentFeedback?`<div class="feedback ${passed?'success':'unsolved'}"><div class="feedback-icon">${passed?'✓':currentFeedback.error?'!':'↻'}</div><div><strong>${passed?'OBJECTIVE VERIFIED':currentFeedback.error?'SQL EXECUTION ERROR':'KEEP INVESTIGATING'}</strong><p>${escape(currentFeedback.message)}</p></div></div>`:''}
@@ -230,14 +230,28 @@ function renderCase() {
   const c=getCase(caseId),record=caseRecord(c),obj=c.objectives[objectiveIndex],summary=scoreCase(c,record);
   return `${nav()}<main class="work-area wrap"><div class="breadcrumb"><button data-action="library">← CASE LIBRARY</button><span>/</span><span>CASE ${c.number}</span><span>/</span><strong>${escape(c.title.toUpperCase())}</strong></div><div class="case-banner"><div><div class="eyebrow"><span class="pulse"></span> ACTIVE INVESTIGATION / CASE ${c.number} <span class="badge-difficulty">${escape(c.difficulty.toUpperCase())}</span></div><h1>${escape(c.title)}<span class="dot">.</span></h1><p>${escape(c.kicker)}</p></div><div class="case-banner-right"><div class="case-progress-num">${compact(summary.count)} <span>/ ${compact(summary.total)}</span></div><span>MISSIONS CLEARED</span></div></div><div class="workspace-layout">${sidebar(c,record)}<div class="workspace-main"><div class="content-toolbar"><div class="content-tabs"><button class="${tab==='dossier'?'active':''}" data-action="tab" data-tab="dossier">▤ Briefing</button><button class="${tab==='schema'?'active':''}" data-action="tab" data-tab="schema">▦ Schema</button><button class="${tab==='notebook'?'active':''}" data-action="tab" data-tab="notebook">▣ Notebook <span>${record.evidence.length}</span></button><button class="${tab==='debrief'?'active':''}" data-action="tab" data-tab="debrief">◈ Debrief</button></div><div class="mode-controls"><button class="${mode==='guided'?'selected':''}" data-action="mode" data-mode="guided">Guided</button><button class="${mode==='interview'?'selected':''}" data-action="mode" data-mode="interview">Interview</button></div></div>${tab==='dossier'?dossier(c):tab==='schema'?schema(c):tab==='notebook'?notebook(c,record):debrief(c,record)}<div class="work-spacer"></div>${missionHeading(c,record,obj)}${workbench(c,record,obj)}${historyPanel(record)}<div class="workspace-foot"><span>CASE ${c.number} / ENGINEERING INVESTIGATION</span><button data-action="restart">↺ Reset investigation</button></div></div></div></main>${footer()}`;
 }
+function syncLineNumbers() {
+  const editor=document.getElementById('sql-editor');
+  const guide=app.querySelector('.line-guide');
+  if (!editor || !guide) return;
+  const count=Math.max(12,editor.value.split('\\n').length);
+  guide.textContent=Array.from({length:count},(_,i)=>String(i+1).padStart(2,'0')).join('\\n');
+  guide.style.height=editor.clientHeight+'px';
+  guide.scrollTop=editor.scrollTop;
+}
 function render() {
   app.innerHTML=(view==='home'?renderHome():renderCase())+(toast?`<div role="status" class="toast">${escape(toast)}</div>`:'');
+  syncLineNumbers();
 }
 app.addEventListener('input',event=>{
   if (event.target.id!=='sql-editor'||!caseId) return;
   const c=getCase(caseId),obj=c.objectives[objectiveIndex];
   editorMemory[memoryKey(c,obj)] = event.target.value;
+  syncLineNumbers();
 });
+app.addEventListener('scroll',event=>{
+  if (event.target.id==='sql-editor') syncLineNumbers();
+},true);
 app.addEventListener('keydown',event=>{
   if ((event.ctrlKey||event.metaKey)&&event.key==='Enter' && event.target.id==='sql-editor') {event.preventDefault();runSql();}
 });
