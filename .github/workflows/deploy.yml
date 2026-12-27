@@ -40,7 +40,7 @@ jobs:
       - name: Prepare public website
         run: |
           mkdir -p _site/src
-          cp index.html styles.css styles-light.css styles-enhancements.css favicon.svg social-card.svg social-card.png robots.txt .nojekyll _site/
+          cp index.html styles.css styles-light.css styles-enhancements.css styles-experience.css favicon.svg social-card.svg social-card.png robots.txt .nojekyll _site/
           cp src/*.js _site/src/
       - uses: actions/upload-pages-artifact@v4
         with:
