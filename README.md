@@ -14,7 +14,7 @@ SQL Casebook is an original detective-style SQL interview simulator. Players inv
 - **Guided and interview modes:** optional three-level hints, or no hints/starter queries.
 - **Completion debrief:** elapsed time, query attempts, hints used, and an exportable report.
 - **Local-first:** anonymous play; progress saved to localStorage; no analytics, user accounts or backend. Challenges can be shared via a link.
-- **Mobile-responsive dark UI** and reduced-motion support.
+- **Accessible light interface:** higher-contrast typography, readable SQL editor, clearer case progress, mobile-responsive layouts, visible keyboard focus and reduced-motion support.
 
 > All incidents, people, and organizations inside the cases are fictional. Results and debrief scores are practice tools, not validated interview or fraud assessments.
 
@@ -42,7 +42,8 @@ Tests cover grading, concept detection, scoring, query plan interpretation, and 
 
 ```text
 index.html              Landing page and game mount
-styles.css              Responsive visual design
+styles.css              Base layout and component styling
+styles-light.css        High-contrast light presentation layer
 src/main.js             UI, case lifecycle, game state, worker messaging
 src/cases.js            Original cases, schemas, objectives, expected outputs
 src/engine.worker.js    SQLite WASM execution, timeouts managed by UI
@@ -80,11 +81,9 @@ Every case in `src/cases.js` contains its own `database` seed script, `schema` m
 
 Read [Competitive research](docs/COMPETITIVE_RESEARCH.md), [Launch plan](docs/LINKEDIN_LAUNCH.md), and [Roadmap](docs/ROADMAP.md).
 
-## Screenshots
+## Interface
 
-![SQL Casebook landing page](docs/screenshots/landing.png)
-
-![SQL Casebook investigation workbench](docs/screenshots/workbench.png)
+SQL Casebook uses a light-first interface designed for long SQL practice sessions. The visual styles are separated from the original layout in `styles-light.css`. Automated theme tests check key color-token contrast, interactive focus treatment and GitHub Pages asset packaging. The historical screenshots in `docs/screenshots/` were captured before the light-theme refresh.
 
 ## Feedback
 
