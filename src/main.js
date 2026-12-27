@@ -95,7 +95,7 @@ function openCase(id) {
 function home() { shutdownWorker();caseId=null;view='home';updateUrl();render();window.scrollTo(0,0); }
 function showLibrary() {
   if (view !== 'home') { shutdownWorker();caseId=null;view='home';updateUrl(); }
-  caseFilter='all'; render();
+  caseFilter='all';caseSearch='';render();
   requestAnimationFrame(() => {
     document.getElementById('case-files')?.scrollIntoView({block:'start',behavior:'smooth'});
     document.getElementById('case-library-title')?.focus({preventScroll:true});
@@ -182,6 +182,49 @@ function card(c) {
     <div class="case-bottom"><div class="card-meta"><span>◷ ${c.minutes} MIN</span><span>◈ ${c.objectives.length} MISSIONS</span></div><div class="progress-track"><span style="width:${(solved/c.objectives.length)*100}%"></span></div><div class="case-cta">${done?'Replay solved case':solved?'Continue investigation':'Open case file'}<span>↗</span></div></div>
   </button>`;
 }
+function progressHub(stats,next) {
+  const active=next.item;
+  const ratio=stats.percentage;
+  const hasProgress=stats.objectivesSolved>0;
+  return `<section class="progress-portal wrap" data-reveal aria-label="Your investigation progress">
+    <div class="portal-lead"><span class="portal-overline">✦ YOUR DETECTIVE DESK</span>
+      <div class="portal-heading"><h2>${hasProgress?'Keep following the clues.':'Your first clue is waiting.'}</h2>
+        <p>${hasProgress?'Every solved objective adds to your investigation record.':'No account needed. Start exploring real SQL, one mystery at a time.'}</p></div>
+      <div class="portal-metrics"><span><strong>${compact(stats.completed)}</strong> CASES CLOSED</span><span><strong>${compact(stats.objectivesSolved)}</strong> / ${stats.totalObjectives} OBJECTIVES</span></div>
+    </div>
+    <div class="portal-ring" role="progressbar" aria-label="Overall SQL practice progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${ratio}" style="--completion:${ratio}%">
+      <div class="portal-ring-inner"><strong>${ratio}%</strong><span>COMPLETE</span></div>
+    </div>
+    ${active?`<div class="portal-next"><span class="portal-overline">${escape(next.label.toUpperCase())}</span>
+      <h3>${escape(active.title)}</h3><p>${escape(next.reason)}</p>
+      <div class="portal-next-meta">${escape(active.difficulty)} · ${active.objectives.length} SQL missions · ~${active.minutes} min</div>
+      <button class="btn btn-primary" type="button" data-action="recommended" data-id="${escape(active.id)}">${hasProgress?'Continue learning':'Start investigating'} <span aria-hidden="true">↗</span></button>
+    </div>`:''}
+  </section>`;
+}
+function emptyCaseSearch() {
+  return `<div class="library-empty"><span aria-hidden="true">⌕</span><strong>No matching case files</strong><p>Try a different SQL skill, title or difficulty.</p><button class="btn btn-outline btn-small" type="button" data-action="reset-search">Show all cases</button></div>`;
+}
+function updateLibraryResults() {
+  const grid=document.getElementById('library-grid');
+  if (!grid) return;
+  const results=findCases(cases,{difficulty:caseFilter,query:caseSearch});
+  grid.innerHTML=results.length?results.map(card).join(''):emptyCaseSearch();
+  const count=document.getElementById('library-count');
+  if (count) count.textContent=`${results.length} CASE${results.length===1?'':'S'} FOUND`;
+  enhanceRenderedUI(app);
+}
+function setCaseFilter(next) {
+  if (!['all','Rookie','Analyst','Specialist'].includes(next)) return;
+  caseFilter=next;
+  for (const button of app.querySelectorAll('[data-action="filter"]')) {
+    const chosen=button.dataset.filter===next;
+    button.classList.toggle('active',chosen);
+    button.setAttribute('aria-pressed',String(chosen));
+  }
+  updateLibraryResults();
+}
+
 function renderHome() {
   const done=cases.filter(c=>(progress.cases[c.id]?.solved||[]).length===c.objectives.length).length;
   const visibleCases=findCases(cases,{difficulty:caseFilter,query:caseSearch});
@@ -249,6 +292,7 @@ function render() {
   enhanceRenderedUI(app);
 }
 app.addEventListener('input',event=>{
+  if (event.target.id==='case-search') {caseSearch=event.target.value;updateLibraryResults();return;}
   if (event.target.id!=='sql-editor'||!caseId) return;
   const c=getCase(caseId),obj=c.objectives[objectiveIndex];
   editorMemory[memoryKey(c,obj)] = event.target.value;
@@ -269,6 +313,7 @@ app.addEventListener('click',event=>{
   else if (action==='case') openCase(target.dataset.id);
   else if (action==='filter') setCaseFilter(target.dataset.filter);
   else if (action==='recommended') openCase(target.dataset.id);
+  else if (action==='reset-search') {caseSearch='';caseFilter='all';app.querySelector('#case-search').value='';setCaseFilter('all');app.querySelector('#case-search')?.focus();}
   else if (action==='open-palette') experience?.openPalette();
   else if (action==='step') setObjective(Number(target.dataset.index));
   else if (action==='tab') {tab=target.dataset.tab;render();}
