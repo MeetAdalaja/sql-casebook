@@ -275,3 +275,40 @@ body { font-size: 16px; line-height: 1.65; }
   .result-table { font-size: 12px; }
   .footer { font-size: 11px; }
 }
+
+/* Difficulty filters help visitors browse the growing case archive. */
+.case-filters {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 0 0 25px;
+}
+.case-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #cddae3;
+  background: #ffffff;
+  color: #38546a;
+  border-radius: 999px;
+  min-height: 42px;
+  padding: 9px 16px;
+  font: 700 13px var(--sans);
+  cursor: pointer;
+}
+.case-filters button span {
+  color: #62778a;
+  font: 700 11px var(--mono);
+}
+.case-filters button:hover { background: #fff9ed; border-color: #dfb76e; color: #7b490e; }
+.case-filters button.active {
+  border-color: #d29f45;
+  background: #fff2d5;
+  color: #77440a;
+  box-shadow: 0 3px 10px #a66d1318;
+}
+.case-filters button.active span { color: #7b490e; }
+@media (max-width: 560px) {
+  .case-filters { gap: 7px; }
+  .case-filters button { font-size: 12px; min-height: 38px; padding: 7px 12px; gap: 6px; }
+}
