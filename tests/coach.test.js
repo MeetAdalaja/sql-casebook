@@ -57,3 +57,31 @@ test('score is bounded and debrief contains actual evidence', () => {
   assert.equal(score.score,855);
   assert.match(buildDebrief(c,rec),/Verified exhibit/);
 });
+
+test('expanded curriculum has eight distinct cases and twenty-nine objectives', async () => {
+  const { learningOutcomes, totalMissions } = await import('../src/curriculum.js');
+  assert.equal(cases.length, 8);
+  assert.equal(totalMissions(cases), 29);
+  for (const c of cases) {
+    assert.ok(c.number && c.title && c.situation && c.stake, c.id + ' needs a case briefing');
+    assert.ok(c.objectives.length >= 3, c.id + ' needs a full investigation');
+    const outcomes = learningOutcomes(c);
+    assert.ok(outcomes.length >= 3, c.id + ' needs an upfront learning syllabus');
+    for (const entry of outcomes) {
+      assert.ok(Array.isArray(entry) && entry.length === 2 && entry.every(Boolean),
+        c.id + ' needs a named concept and an explanation');
+    }
+    for (const obj of c.objectives) {
+      assert.ok(obj.concept && obj.question && obj.evidenceLabel);
+      assert.ok(obj.required.every(skill => conceptsIn(obj.solution).includes(skill)),
+        c.id + '/' + obj.id + ' reference solution must demonstrate its declared concepts');
+    }
+  }
+});
+
+test('new SQL cases preserve the first three case ids for saved progress', () => {
+  assert.deepEqual(cases.slice(0,3).map(c => c.id), [
+    'midnight-checkout','ghost-logins','phantom-refunds'
+  ]);
+  assert.deepEqual(cases.slice(3).map(c => c.objectives.length), [4,4,4,4,4]);
+});
