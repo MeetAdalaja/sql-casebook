@@ -1,6 +1,8 @@
+import { expandedCases } from './cases-expansion.js';
+
 // Original fictional cases. All data is intentionally synthetic.
 // SQLite-compatible, self-contained, and safe to run in the browser.
-export const cases = [
+const originalCases = [
   {
     id: 'midnight-checkout', number: '01', label: 'THE MIDNIGHT CHECKOUT',
     title: 'The Midnight Checkout', kicker: 'A payment failure hiding in plain sight.',
@@ -257,5 +259,7 @@ CREATE INDEX idx_refunds_agent ON refunds(agent_id);
     resolution: 'Two orders exceed the original paid amounts. Their refund audit trail shows manual overrides by miles.park, and Miles Park has the highest aggregate refunds in this sample. Those are investigation leads, not proof of wrongdoing; verify policy context and approval controls.',
   },
 ];
+
+export const cases = [...originalCases, ...expandedCases];
 
 export const getCase = id => cases.find(item => item.id === id) || cases[0];
