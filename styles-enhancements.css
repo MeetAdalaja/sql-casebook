@@ -312,3 +312,158 @@ body { font-size: 16px; line-height: 1.65; }
   .case-filters { gap: 7px; }
   .case-filters button { font-size: 12px; min-height: 38px; padding: 7px 12px; gap: 6px; }
 }
+
+/* v1.3 – Layout integrity, navigable library and comfortable SQL editing.
+   The artwork was taller than its wrapper; containing it eliminates bleed
+   into category names, descriptions and skill pills on narrow cards. */
+#case-files { scroll-margin-top: 20px; }
+#case-library-title:focus { outline: none; }
+#case-library-title:focus-visible { outline: 3px solid #ad6813; outline-offset: 6px; border-radius: 4px; }
+.case-grid { align-items: stretch; grid-auto-rows: 1fr; }
+.case-card {
+  min-width: 0;
+  min-height: 484px;
+  height: 100%;
+  padding: 21px 22px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.case-card > * { min-width: 0; }
+.case-card .case-top { flex: 0 0 auto; }
+.case-card .card-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  gap: 18px;
+  height: 84px;
+  min-height: 84px;
+  max-height: 84px;
+  overflow: hidden;
+  contain: paint;
+  flex: 0 0 84px;
+  margin: 11px 0 13px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--accent), white 94%), #ffffff);
+}
+.case-card .card-art::before {
+  content: '';
+  position: absolute;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(80%, 168px);
+  height: 60px;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--accent), white 76%);
+  border-radius: 50%;
+  box-shadow: none;
+  pointer-events: none;
+}
+.case-card .art-bracket { font-size: 26px; line-height: 1; opacity: .35; }
+.case-card .art-glyph { font-size: 36px; line-height: 1; }
+.case-card .art-dots { right: 11px; bottom: 6px; letter-spacing: 2px; font-size: 9px; opacity: .5; }
+.case-card .case-info { flex: 0 0 auto; min-height: 0; position: relative; }
+.case-card .case-info h3 { margin: 8px 0 9px; line-height: 1.26; overflow-wrap: anywhere; }
+.case-card .case-info p:not(.eyebrow) { line-height: 1.65; overflow-wrap: anywhere; }
+.case-card .card-learning { flex: 0 0 auto; margin-top: 17px; padding-bottom: 13px; }
+.case-card .learning-kicker { margin-bottom: 9px; }
+.case-card .learning-skills { gap: 6px; }
+.case-card .learning-skills span { max-width: 100%; overflow-wrap: anywhere; }
+.case-card .case-bottom { margin-top: auto; padding-top: 15px; }
+.case-card .card-meta { font-size: 11px; }
+.case-card .case-cta { font-size: 14px; }
+.case-card .case-bottom .progress-track { margin-top: 12px; }
+.case-card:focus-visible { outline-offset: 3px; }
+/* Offer two roomy columns on laptops rather than three cramped ones. */
+@media (max-width: 1150px) {
+  .case-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .case-grid { grid-template-columns: minmax(0,1fr); }
+  .case-card { min-height: 438px; }
+  .case-card .card-art { height: 76px; min-height: 76px; max-height: 76px; flex-basis: 76px; }
+}
+@media (max-width: 420px) {
+  .case-card { min-height: 430px; }
+  .case-card .case-info h3 { font-size: 23px; }
+  .case-card .card-learning { margin-top: 14px; }
+}
+/* SQL editor: real padding between the numbered gutter and the typed query. */
+.editor-shell {
+  align-items: flex-start;
+  min-width: 0;
+  padding: 20px 14px 16px 0;
+  background: #fff;
+}
+.editor-shell .line-guide {
+  box-sizing: border-box;
+  display: block;
+  flex: 0 0 54px;
+  width: 54px;
+  min-width: 54px;
+  margin: 0;
+  padding: 0 13px 0 0;
+  border-right: 1px solid #dde8ef;
+  background: #f8fbfd;
+  overflow: hidden;
+  white-space: pre;
+  text-align: right;
+  font: 12px/28px var(--mono);
+  color: #688092;
+  user-select: none;
+}
+.editor-shell #sql-editor {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 0 18px;
+  border: none;
+  color: #152f42;
+  font: 15px/28px var(--mono);
+  min-height: 210px;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.editor-shell #sql-editor::selection { background: #ffe5aa; color: #1b2c3e; }
+.editor-shell #sql-editor:focus-visible { outline: 2px solid #d6a24e !important; outline-offset: -2px; border-radius: 3px; }
+@media (max-width: 560px) {
+  .editor-shell { padding: 16px 10px 14px 0; }
+  .editor-shell .line-guide { flex-basis: 40px; width: 40px; min-width: 40px; padding-right: 9px; font-size: 11px; line-height: 27px; }
+  .editor-shell #sql-editor { padding: 0 14px; font-size: 14px; line-height: 27px; }
+}
+/* With sixteen cases, the desktop archive gets its own scroll region. */
+@media (min-width: 801px) {
+  .workspace-sidebar { position: sticky; top: 14px; max-height: calc(100dvh - 28px); overflow-y: auto; scrollbar-color: #d1b98e #f6f8f9; }
+}
+@media (max-width: 800px) {
+  .workspace-sidebar { position: static; max-height: none; overflow-x: auto; overflow-y: hidden; }
+  .nav .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 39px;
+    padding: 8px 10px;
+    border: 1px solid #e4cf9d;
+    background: #fff7e4;
+    border-radius: 8px;
+    color: #77470c;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .nav .nav-link:hover { background: #ffe9b9; }
+  .nav .nav-end .btn { display: none; }
+  .nav .nav-end { gap: 7px; }
+}
+/* Better focus targets, more consistent case counts and a gentle card hover. */
+.case-filters button:focus-visible { outline: 3px solid #95610f !important; outline-offset: 3px; }
+.case-filters button.active { box-shadow: inset 0 0 0 1px #d3a956; }
+.case-card:hover { box-shadow: 0 14px 34px rgba(40,64,72,.11); }
