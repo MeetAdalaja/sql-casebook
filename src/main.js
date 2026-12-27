@@ -8,6 +8,7 @@ const escape = value => String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'
 const compact = n => String(n).padStart(2,'0');
 let progress = loadProgress();
 let view = 'home';
+let caseFilter = 'all';
 let caseId = null;
 let objectiveIndex = 0;
 let tab = 'dossier';
@@ -169,8 +170,10 @@ function card(c) {
 }
 function renderHome() {
   const done=cases.filter(c=>(progress.cases[c.id]?.solved||[]).length===c.objectives.length).length;
+  const visibleCases=caseFilter==='all'?cases:cases.filter(c=>c.difficulty===caseFilter);
+  const filters=['all','Rookie','Analyst','Specialist'];
   return `${nav()}<main><section class="hero wrap"><div class="hero-copy"><div class="hero-kicker"><span class="pulse"></span> NOW ACCEPTING DETECTIVES <span class="kicker-line"></span> FREE BROWSER GAME</div><h1>Every query<br/>uncovers <em>a clue.</em></h1><p class="hero-description">A production mystery. A database full of evidence. You bring the SQL. Investigate realistic incidents, interrogate the data, and learn to think like an engineer under interview pressure.</p><div class="hero-actions"><button class="btn btn-primary btn-large" data-action="start-first">Open your first case <span>↗</span></button><a class="btn btn-outline btn-large" href="#case-files">Browse case files ↓</a></div><div class="hero-stats"><span><b>${compact(cases.length)}</b> ORIGINAL CASES</span><span><b>${compact(totalMissions(cases))}</b> SQL MISSIONS</span><span><b>100%</b> FREE</span></div></div><div class="hero-visual" aria-hidden="true"><div class="visual-header"><span>● ● ●</span><span>DATABASE / LIVE</span></div><div class="visual-code"><div><span class="code-num">01</span> <span class="sql-blue">SELECT</span> suspect, COUNT(*)</div><div><span class="code-num">02</span> <span class="sql-blue">FROM</span> evidence</div><div><span class="code-num">03</span> <span class="sql-blue">WHERE</span> alibi = <span class="sql-yellow">'missing'</span></div><div><span class="code-num">04</span> <span class="sql-blue">GROUP BY</span> suspect;</div></div><div class="visual-result"><div class="visual-caption">QUERY RESULT <span>◉ EVIDENCE FOUND</span></div><div class="result-line"><span>suspect</span><span>count</span></div><div class="result-line"><span>unknown_actor</span><span>04</span></div></div><div class="visual-stamp">CLASSIFIED<br/><strong>CASE 001</strong></div></div></section>
-    <section class="section wrap" id="case-files"><div class="section-header"><div><span class="eyebrow">01 / YOUR NEXT INVESTIGATION</span><h2>Choose a case file<span class="dot">.</span></h2><p>Work your way from SQL fundamentals to advanced analytical queries.</p></div><div class="section-count">${compact(done)} / ${compact(cases.length)} SOLVED</div></div><div class="case-grid">${cases.map(card).join('')}</div></section>
+    <section class="section wrap" id="case-files"><div class="section-header"><div><span class="eyebrow">01 / YOUR NEXT INVESTIGATION</span><h2>Choose a case file<span class="dot">.</span></h2><p>Work your way from SQL fundamentals to advanced analytical queries.</p></div><div class="section-count">${compact(done)} / ${compact(cases.length)} SOLVED</div></div><div class="case-filters" role="group" aria-label="Filter investigations by difficulty">${filters.map(level=>`<button type="button" data-action="filter" data-filter="${level}" aria-pressed="${caseFilter===level}" class="${caseFilter===level?'active':''}">${level==='all'?'All cases':level} <span>${level==='all'?cases.length:cases.filter(c=>c.difficulty===level).length}</span></button>`).join('')}</div><div class="case-grid">${visibleCases.map(card).join('')}</div></section>
     <section class="feature-band"><div class="wrap"><div class="section-header"><div><span class="eyebrow">02 / THE METHOD</span><h2>More than getting the right answer<span class="dot">.</span></h2></div></div><div class="feature-grid"><article><span class="feature-number">01 / INVESTIGATE</span><span class="feature-icon">⌕</span><h3>Real SQL, real reasoning</h3><p>Execute SELECT queries against actual SQLite databases in your browser. No fake answer dropdowns.</p></article><article><span class="feature-number">02 / DOCUMENT</span><span class="feature-icon">▣</span><h3>Build your evidence trail</h3><p>Pin verified findings, connect the clues, and revisit how you reached your conclusion.</p></article><article><span class="feature-number">03 / DEBRIEF</span><span class="feature-icon">≋</span><h3>Think like an interviewer</h3><p>Inspect query plans, track attempts and hints, and export a shareable investigation report.</p></article></div></div></section>
     <section class="bottom-cta wrap"><div><span class="eyebrow">YOUR FIRST ASSIGNMENT AWAITS</span><h2>The database won't<br/>solve itself.</h2></div><button class="btn btn-primary btn-large" data-action="start-first">Start Case 01 ↗</button></section></main>${footer()}`;
 }
@@ -232,6 +235,7 @@ app.addEventListener('click',event=>{
   if (action==='home') home();
   else if (action==='start-first') openCase(cases[0].id);
   else if (action==='case') openCase(target.dataset.id);
+  else if (action==='filter') {caseFilter=target.dataset.filter;render();}
   else if (action==='step') setObjective(Number(target.dataset.index));
   else if (action==='tab') {tab=target.dataset.tab;render();}
   else if (action==='mode') showMode(target.dataset.mode);
