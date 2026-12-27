@@ -1,0 +1,277 @@
+/* SQL Casebook v1.2 — warmth, legibility and curriculum discovery.
+   Loaded after the light theme. Amber/orange = learning and investigation;
+   emerald = primary actions and successful verification. */
+:root {
+  --gold: #945207;
+  --gold-soft: #fff5d8;
+  --orange: #b55313;
+  --orange-soft: #fff0e3;
+  --warm-border: #ebd29d;
+}
+body { font-size: 16px; line-height: 1.65; }
+.btn { font-size: 14px; min-height: 44px; }
+.btn-small { font-size: 13px; min-height: 40px; }
+.btn-large { font-size: 15px; min-height: 50px; }
+.dot { color: var(--orange); }
+.eyebrow { font-size: 12px; letter-spacing: .075em; }
+.section-header h2 { font-size: clamp(30px, 3.2vw, 42px); }
+.section-header p { font-size: 15px; }
+.hero-description { font-size: 17px; line-height: 1.85; }
+.hero-kicker { font-size: 12px; }
+.hero h1 em { color: #996018; }
+.hero-stats span { font-size: 11px; }
+.hero-stats b { font-size: 25px; }
+.visual-stamp { color: #995014; border-color: #ca884c; }
+.sql-yellow { color: #95540a; font-weight: 750; }
+.visual-result { border-color: #eed8a7; }
+.result-line:last-child { color: var(--gold); }
+.feature-number { color: var(--gold); font-size: 12px; }
+.feature-grid article { border-left-color: #e6bb6d; }
+.feature-grid h3 { font-size: 20px; }
+.feature-grid p { font-size: 14px; line-height: 1.75; }
+.bottom-cta .eyebrow { color: var(--gold); }
+
+/* Eight-file catalogue: show skills without making cards feel crowded. */
+.case-grid { gap: 22px; }
+.case-card {
+  min-height: 500px;
+  border-radius: 16px;
+  padding: 22px 22px 0;
+  isolation: isolate;
+  box-shadow: 0 6px 24px rgba(36, 61, 77, .055);
+}
+.case-card:after {
+  content: '';
+  position: absolute;
+  height: 4px;
+  top: 0;
+  left: 23px;
+  right: 23px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, var(--accent), transparent 85%);
+}
+.case-card.sun { --accent: #a65c08; }
+.case-card.amber { --accent: #b55313; }
+.case-card.mint { --accent: #08715a; }
+.case-card.violet { --accent: #6843aa; }
+.case-top { gap: 8px; }
+.case-number { font-size: 11px; font-weight: 750; letter-spacing: .08em; }
+.level { font-size: 11px; font-weight: 700; padding: 5px 9px; }
+.card-art { height: 94px; min-height: 94px; margin-top: 4px; }
+.art-glyph { font-size: 38px; }
+.case-info { flex: initial; }
+.case-info .eyebrow { font-size: 11px; font-weight: 700; color: var(--accent); }
+.case-info h3 { font-size: 24px; line-height: 1.23; margin: 10px 0; }
+.case-info p:not(.eyebrow) { font-size: 14px; color: #50677a; line-height: 1.65; }
+.card-learning { margin-top: 17px; }
+.learning-kicker {
+  display: block;
+  font: 750 11px/1.5 var(--mono);
+  color: #6f4d1c;
+  letter-spacing: .055em;
+  margin-bottom: 8px;
+}
+.learning-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+.learning-skills span {
+  display: inline-block;
+  border: 1px solid #e8cc92;
+  border-radius: 6px;
+  background: #fff7e5;
+  color: #754607;
+  font: 700 11px/1.4 var(--mono);
+  padding: 5px 8px;
+}
+.case-bottom { margin-top: auto; padding-top: 18px; }
+.card-meta { font-size: 11px; letter-spacing: .025em; }
+.case-cta { font-size: 14px; color: #164c3d; font-weight: 750; }
+.case-card.sun .case-cta, .case-card.amber .case-cta { color: #8a4b07; }
+.progress-track { height: 5px; }
+.progress-track span { background: #16795b; }
+.case-card.sun .progress-track span, .case-card.amber .progress-track span { background: var(--orange); }
+.case-card:hover { transform: translateY(-4px); }
+
+/* Warm accents guide the learner without overwhelming long reading sessions. */
+.case-banner { background: linear-gradient(110deg, #fff, #fffbf2 100%); }
+.case-banner .badge-difficulty {
+  color: #804906;
+  background: #fff1ce;
+  border-color: #ecd09c;
+  font-size: 11px;
+}
+.case-banner h1 { font-size: clamp(28px, 3vw, 42px); }
+.case-banner p { font-size: 15px; }
+.case-progress-num { color: var(--gold); }
+.breadcrumb { font-size: 12px; }
+.breadcrumb button { font-weight: 750; }
+.sidebar-title { font-size: 12px; }
+.sidebar-case { font-size: 13px; min-height: 52px; }
+.sidebar-case-label small { font-size: 12px; }
+.sidebar-case-num { font-size: 12px; }
+.sidebar-case.active {
+  background: #fff5dd;
+  border-color: #ecc67d;
+  color: #784406;
+}
+.sidebar-case.active .sidebar-case-label small { color: #715020; }
+.step { font-size: 13px; min-height: 41px; }
+.step.active { color: #8a4c09; }
+.step.active .step-check { border-color: #daab52; color: #844909; background: #fff4d6; }
+.sidebar-note p { font-size: 12px; }
+.content-tabs button { font-size: 13px; }
+.content-tabs button.active { background: #fff1d2; color: #83500d; }
+.content-tabs button:hover:not(.active) { background: #fff8e8; color: #77470b; }
+.content-tabs span { font-size: 12px; }
+.mode-controls button { font-size: 12px; }
+.dossier, .schema-panel, .notebook { padding: 28px 30px; }
+.dossier h3, .schema-panel h3, .notebook h3 { font-size: 22px; }
+.dossier > p, .schema-panel > p { font-size: 15px; line-height: 1.85; }
+.dossier-stamp { font-size: 10px; }
+.mission-stake { background: #fff8e7; border-left: 4px solid #d38b29; }
+.mission-stake span { color: #80470b; font-size: 11px; }
+.mission-stake p { color: #4a3b2c; font-size: 14px; line-height: 1.7; }
+.schema-stat { font-size: 12px; flex-wrap: wrap; }
+.table-schema-name { font-size: 14px; }
+.table-schema-name button { font-size: 12px; }
+.schema-col { font-size: 13px; }
+.schema-col span:last-child { font-size: 11px; }
+
+/* Learning objectives available before entering the SQL editor. */
+.case-learnings {
+  border: 1px solid #ecd5aa;
+  background: linear-gradient(150deg, #fffdf8, #fff9ea);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 22px;
+}
+.learning-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  font: 750 12px/1.4 var(--mono);
+  color: #704609;
+  letter-spacing: .05em;
+  margin-bottom: 16px;
+}
+.learning-heading strong {
+  font-size: 11px;
+  font-weight: 650;
+  margin-left: auto;
+  color: #755737;
+  white-space: nowrap;
+}
+.learning-spark { color: #bd6c14; font-size: 18px; }
+.learning-outcomes { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+.learning-outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #efe1c6;
+  background: #fff;
+  border-radius: 9px;
+  padding: 13px;
+}
+.learning-count {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  color: #8a4a09;
+  background: #fff0ca;
+  font: 750 11px var(--mono);
+}
+.learning-outcome strong { font-size: 14px; color: #302b24; }
+.learning-outcome p { font-size: 13px; line-height: 1.58; margin: 5px 0 0; color: #585349; }
+
+/* Individual SQL lesson focus remains visible above the query editor. */
+.objective-head h3 { font-size: 28px; }
+.objective-head p { font-size: 15px; line-height: 1.8; }
+.mission-tags span { background: #fff4da; color: #81500d; border-color: #e9c995; font-size: 12px; padding: 5px 9px; }
+.mission-focus {
+  border-left: 3px solid #d88523;
+  margin-top: 14px;
+  padding: 11px 16px;
+  background: #fffaef;
+  border-radius: 0 8px 8px 0;
+}
+.mission-focus span { color: #8b530a; font: 750 11px var(--mono); letter-spacing: .045em; }
+.mission-focus strong { display: block; font-size: 15px; color: #273e50; margin-top: 3px; }
+.mission-focus p { margin: 2px 0 0; font-size: 13px; color: #5e5a50; line-height: 1.6; }
+.workbench-header { font-size: 12px; }
+.workbench-controls { font-size: 11px; }
+.text-btn { font-size: 12px; }
+#sql-editor { font-size: 15px; line-height: 1.85; min-height: 210px; }
+.line-guide { font-size: 14px; line-height: 1.85; }
+.editor-shell { min-height: 230px; }
+.engine-status { font-size: 11px; }
+.results-tabs button { font-size: 13px; }
+.result-table { font-size: 13px; }
+.result-table th, .result-table td { padding: 13px 16px; }
+.result-foot { font-size: 11px; }
+.result-empty p { font-size: 14px; }
+.hint-stack { background: #fff6df; }
+.hint-item span { color: #7a450b; font-size: 11px; }
+.hint-item p { font-size: 14px; }
+.feedback p { font-size: 14px; }
+.feedback strong { font-size: 12px; }
+.plan-note, .plan-insights p { font-size: 14px; }
+.plan-line code { font-size: 13px; }
+.history-panel h3 { font-size: 16px; }
+.history-query code { font-size: 12px; }
+.exhibit p { font-size: 14px; }
+.exhibit code { font-size: 12px; }
+.debrief section p { font-size: 15px; }
+.debrief-stats span { font-size: 11px; }
+.footer { font-size: 11px; }
+
+@media (max-width: 1050px) {
+  .learning-outcomes { grid-template-columns: 1fr; }
+  .case-card { min-height: 485px; }
+}
+@media (max-width: 800px) {
+  /* The wider case catalogue stays horizontally browseable above the mobile workbench. */
+  .workspace-sidebar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-color: #d7bc87 #f2f6f8;
+  }
+  .workspace-sidebar .sidebar-case { flex: 0 0 190px; scroll-snap-align: start; }
+  .workspace-sidebar .sidebar-title,
+  .workspace-sidebar .sidebar-divider,
+  .workspace-sidebar .sidebar-note,
+  .workspace-sidebar .step { display: none; }
+  .case-card { min-height: 468px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 15px; }
+  .hero-description { font-size: 16px; }
+  .hero-kicker { font-size: 11px; }
+  .hero-stats span { font-size: 10px; }
+  .section-header h2 { font-size: 30px; }
+  .case-card { min-height: 440px; }
+  .card-art { height: 70px; min-height: 70px; }
+  .case-info h3 { font-size: 24px; }
+  .card-learning { margin-top: 14px; }
+  .learning-skills span { font-size: 11px; }
+  .case-banner h1 { font-size: 30px; }
+  .content-tabs button { font-size: 11px; }
+  .mode-controls button { font-size: 12px; }
+  .dossier, .schema-panel, .notebook { padding: 20px; }
+  .case-learnings { padding: 14px; }
+  .learning-heading { font-size: 11px; }
+  .learning-outcomes { grid-template-columns: 1fr; }
+  .learning-outcome { padding: 11px; }
+  .dossier > p { font-size: 14px; }
+  .objective-head h3 { font-size: 24px; }
+  .objective-head p { font-size: 14px; }
+  #sql-editor { font-size: 14px; line-height: 1.9; }
+  .line-guide { font-size: 12px; line-height: 2.2; }
+  .result-table { font-size: 12px; }
+  .footer { font-size: 11px; }
+}
