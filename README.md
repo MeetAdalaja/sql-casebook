@@ -4,7 +4,7 @@
 
 SQL Casebook is an original detective-style SQL interview simulator. Players investigate realistic engineering incidents by executing **real SQLite queries** entirely in their browser, pinning evidence, inspecting query plans, and receiving an interview-style debrief.
 
-## Playable beta (v1.3)
+## Playable beta (v1.4)
 
 - **16 fictional cases / 61 verified missions:** six new Rookie investigations (library catalogue, café receipts, support queue, warehouse labels, theatre tickets, and campus clubs), two new Analyst investigations (payout settlement and duplicate notifications), plus the original eight engineering and analytics cases.
 - **Actual SQL engine:** SQLite via SQL.js/WebAssembly running in a dedicated Web Worker, with a 4.5-second execution budget and a read-only SQLite connection.
@@ -14,7 +14,10 @@ SQL Casebook is an original detective-style SQL interview simulator. Players inv
 - **Guided and interview modes:** optional three-level hints, or no hints/starter queries.
 - **Completion debrief:** elapsed time, query attempts, hints used, and an exportable report.
 - **Local-first:** anonymous play; progress saved to localStorage; no analytics, user accounts or backend. Challenges can be shared via a link.
-- **Readable light interface:** warm amber/orange learning accents, contained decorative illustrations, responsive equal-height case cards, larger fonts and 18px SQL-editor left inset. Dynamic editor line numbers scroll with the query; the Case Library control opens the catalogue directly, and difficulty filters reveal the Rookie learning path.
+- **Premium light interface:** soft dimensional lighting, refined card hover spotlight and scroll-reveal effects, adaptive layouts, high-contrast focus states, and respect for reduced-motion preferences. The SQL editor remains stable and readable while typing.
+- **Interactive case discovery:** live text search by SQL concept, industry or case name, difficulty filtering, and a native keyboard-accessible case switcher (Ctrl/⌘ + K).
+- **Detective Desk dashboard:** progress ring, cases closed, objectives completed and a recommended next case (or an unfinished investigation).
+- **Workbench polish:** a mission-progress track, clear case completion meter, synchronized query line numbers and Copy SQL action.
 
 > All incidents, people, and organizations inside the cases are fictional. Results and debrief scores are practice tools, not validated interview or fraud assessments.
 
@@ -45,11 +48,14 @@ index.html              Landing page and game mount
 styles.css              Base layout and component styling
 styles-light.css        High-contrast light presentation layer
 styles-enhancements.css Amber/orange accents, larger type and learning panels
+styles-experience.css   Premium effects, search, progress, responsive palette
 src/main.js             UI, case lifecycle, game state, worker messaging
 src/cases.js            Original cases, schemas, objectives, expected outputs
 src/cases-expansion.js  Five additional case files and 20 missions
 src/cases-pathways.js   Six beginner and two analyst cases, 32 missions
 src/curriculum.js       Per-case skills and learning outcomes
+src/library.js          Search, sorting, progress summaries and recommendations
+src/experience.js       Native command palette, reveal motion and hover effects
 src/engine.worker.js    SQLite WASM execution, timeouts managed by UI
 src/coach.js            Objective grading, concept rubric, debrief
 src/storage.js          Local progress persistence
@@ -87,7 +93,7 @@ Read [Competitive research](docs/COMPETITIVE_RESEARCH.md), [Launch plan](docs/LI
 
 ## Interface
 
-SQL Casebook uses a light-first interface designed for long SQL practice sessions. Navigate directly to the case catalogue using **Case Library** in the header, or start with the beginner-friendly Missing Library Books tutorial. A dedicated enhancement layer, `styles-enhancements.css`, adds selective amber/orange accents and larger typography. The case library shows up-front SQL skills; every incident briefing explains what each skill teaches, and each individual mission names its SQL learning goal. Automated tests cover contrast for key tokens, syllabus metadata and GitHub Pages asset packaging. The historical screenshots in `docs/screenshots/` were captured before the light-theme refresh.
+SQL Casebook uses a light-first interface designed for long SQL practice sessions. Navigate directly to the case catalogue using **Case Library** in the header, search the catalogue by SQL skill, or press **Ctrl/⌘ + K** to jump between cases. Start with the beginner-friendly Missing Library Books tutorial or resume an active investigation from your Detective Desk. A dedicated enhancement layer, `styles-enhancements.css`, adds selective amber/orange accents and larger typography. The case library shows up-front SQL skills; every incident briefing explains what each skill teaches, and each individual mission names its SQL learning goal. Automated tests cover contrast for key tokens, syllabus metadata and GitHub Pages asset packaging. Hover and reveal animations are progressive enhancements and honor the browser's reduced-motion preference. The historical screenshots in `docs/screenshots/` were captured before the light-theme refresh.
 
 ## Feedback
 
