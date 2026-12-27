@@ -4,17 +4,17 @@
 
 SQL Casebook is an original detective-style SQL interview simulator. Players investigate realistic engineering incidents by executing **real SQLite queries** entirely in their browser, pinning evidence, inspecting query plans, and receiving an interview-style debrief.
 
-## Playable beta (v1)
+## Playable beta (v1.2)
 
-- **3 fictional cases / 9 verified missions:** payment outage, auth deployment incident, and financial refund anomaly.
+- **8 fictional cases / 29 verified missions:** payment outage, auth deployment incident, refund anomaly, missing deliveries, API incident, A/B test audit, inventory ledger reconciliation, and post-cancellation billing.
 - **Actual SQL engine:** SQLite via SQL.js/WebAssembly running in a dedicated Web Worker, with a 4.5-second execution budget and a read-only SQLite connection.
-- **Practice progression:** targeted `WHERE`, `JOIN`, `GROUP BY`, `HAVING`, `CTE`, `DISTINCT`, and window functions.
+- **Practice progression:** targeted `SELECT`, `WHERE`, `IS NULL`, `JOIN`, `GROUP BY`, `HAVING`, `CASE`, `NOT EXISTS`, CTEs, `DISTINCT`, time-window filtering, conditional aggregation, and window functions.
 - **Evidence notebook:** pin verified query outputs; revisit the underlying SQL.
 - **Query autopsy:** inspect the live `EXPLAIN QUERY PLAN` output and contextual guidance. A scan is *not* automatically a problem.
 - **Guided and interview modes:** optional three-level hints, or no hints/starter queries.
 - **Completion debrief:** elapsed time, query attempts, hints used, and an exportable report.
 - **Local-first:** anonymous play; progress saved to localStorage; no analytics, user accounts or backend. Challenges can be shared via a link.
-- **Accessible light interface:** higher-contrast typography, readable SQL editor, clearer case progress, mobile-responsive layouts, visible keyboard focus and reduced-motion support.
+- **Readable light interface:** adjustable-by-browser text sizing, warm amber/orange learning accents, high-contrast controls, enlarged SQL editor and query results, a compact horizontally scrollable case archive on mobile, clear keyboard focus and reduced-motion support.
 
 > All incidents, people, and organizations inside the cases are fictional. Results and debrief scores are practice tools, not validated interview or fraud assessments.
 
@@ -44,8 +44,11 @@ Tests cover grading, concept detection, scoring, query plan interpretation, and 
 index.html              Landing page and game mount
 styles.css              Base layout and component styling
 styles-light.css        High-contrast light presentation layer
+styles-enhancements.css Amber/orange accents, larger type and learning panels
 src/main.js             UI, case lifecycle, game state, worker messaging
 src/cases.js            Original cases, schemas, objectives, expected outputs
+src/cases-expansion.js  Five additional case files and 20 missions
+src/curriculum.js       Per-case skills and learning outcomes
 src/engine.worker.js    SQLite WASM execution, timeouts managed by UI
 src/coach.js            Objective grading, concept rubric, debrief
 src/storage.js          Local progress persistence
@@ -60,13 +63,13 @@ The project is hosted in [MeetAdalaja/sql-casebook](https://github.com/MeetAdala
 
 1. In the GitHub repository, open **Settings → Pages** and select **GitHub Actions** under Build and deployment. This one-time Pages setting requires repository-admin access.
 2. Open **Actions → Validate and deploy SQL Casebook** to confirm that both testing and publishing succeeded.
-3. Use the Pages URL displayed by the successful workflow. Verify all three cases and mobile behavior before sharing the link publicly.
+3. Use the Pages URL displayed by the successful workflow. Verify all eight cases and mobile behavior before sharing the link publicly.
 
 **Do not treat a successful code push as confirmation that the site is deployed.** The Pages environment must be enabled and the deploy workflow must succeed.
 
 ## Add more missions
 
-Every case in `src/cases.js` contains its own `database` seed script, `schema` metadata, objectives with expected result rows, required SQL concepts, three hints, and a canonical solution. Run `npm test` after editing a case to ensure every reference answer is executable and accurate.
+Every case in `src/cases.js` or `src/cases-expansion.js` contains its own `database` seed script, `schema` metadata, objectives with expected result rows, required SQL concepts, three hints, and a canonical solution. Run `npm test` after editing a case to ensure every reference answer is executable and accurate.
 
 ## Privacy and security
 
@@ -83,7 +86,7 @@ Read [Competitive research](docs/COMPETITIVE_RESEARCH.md), [Launch plan](docs/LI
 
 ## Interface
 
-SQL Casebook uses a light-first interface designed for long SQL practice sessions. The visual styles are separated from the original layout in `styles-light.css`. Automated theme tests check key color-token contrast, interactive focus treatment and GitHub Pages asset packaging. The historical screenshots in `docs/screenshots/` were captured before the light-theme refresh.
+SQL Casebook uses a light-first interface designed for long SQL practice sessions. A dedicated enhancement layer, `styles-enhancements.css`, adds selective amber/orange accents and larger typography. The case library shows up-front SQL skills; every incident briefing explains what each skill teaches, and each individual mission names its SQL learning goal. Automated tests cover contrast for key tokens, syllabus metadata and GitHub Pages asset packaging. The historical screenshots in `docs/screenshots/` were captured before the light-theme refresh.
 
 ## Feedback
 
